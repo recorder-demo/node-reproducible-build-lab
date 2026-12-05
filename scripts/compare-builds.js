@@ -94,4 +94,4 @@ console.log(
 `\nResult: ${reproducible ? 'REPRODUCIBLE': 'NON-REPRODUCIBLE'}`
 );
 
-process.exitCode = reproducible === 0 ? 0 : 1;
+process.exitCode = reproducible ? 0 : 1;
