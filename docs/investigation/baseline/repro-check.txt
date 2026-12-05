@@ -1,0 +1,45 @@
+
+> node-reproducible-build-lab@1.0.0 repro:check
+> node scripts/compare-builds.js
+
+
+> node-reproducible-build-lab@1.0.0 clean
+> node tools/build/clean.js
+
+Generated files cleaned
+
+> node-reproducible-build-lab@1.0.0 build
+> node tools/build/build.js
+
+Build completed: /Users/recorderdemo/Documents/workspace/node-reproducible-build-lab/dist
+
+Build 1 checksums:
+{
+  'assets/app.css': '80d54adf50083c4c7ab5dbe239ed12587ea6cd3d572ab0999ed9e01b69b519a4',
+  'assets/app.js': 'e596b65affbf7238e236f128b8b5bf8130f82020f27d1349421a1db4044de33e',
+  'build-info.json': '2690daea5bc664badc7582e9ec45e479940ef855e9f8320c493995e213c99744',
+  'index.html': '53bd4778897dc88d835cc48e5d076023486a7945534151c7a660245d9ec4b454'
+}
+
+> node-reproducible-build-lab@1.0.0 clean
+> node tools/build/clean.js
+
+Generated files cleaned
+
+> node-reproducible-build-lab@1.0.0 build
+> node tools/build/build.js
+
+Build completed: /Users/recorderdemo/Documents/workspace/node-reproducible-build-lab/dist
+
+Build 2 checksums:
+{
+  'assets/app.css': '80d54adf50083c4c7ab5dbe239ed12587ea6cd3d572ab0999ed9e01b69b519a4',
+  'assets/app.js': 'e596b65affbf7238e236f128b8b5bf8130f82020f27d1349421a1db4044de33e',
+  'build-info.json': '433f680545fff79b84ff10108e7dc9accc5b0911613b348423b1e68e3178eb47',
+  'index.html': '53bd4778897dc88d835cc48e5d076023486a7945534151c7a660245d9ec4b454'
+}
+
+Differing files:
+DIFFERENT: build-info.json
+
+Result: NON-REPRODUCIBLE

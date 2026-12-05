@@ -1,0 +1,21 @@
+{
+  "name": "node-reproducible-build-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Node.js application for investigating reproducible CI/CD builds",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server/index.js",
+    "build": "node tools/build/build.js",
+    "package": "node tools/build/release.js",
+    "test": "node --test",
+    "clean": "node tools/build/clean.js",
+    "repro:check": "node scripts/compare-builds.js"
+  },
+  "dependencies": {
+    "tar": "8.1.2"
+  }
+}

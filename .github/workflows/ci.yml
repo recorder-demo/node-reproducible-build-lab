@@ -1,0 +1,42 @@
+name: Node.js CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build application
+        run: npm run build
+
+      - name: Package release
+        run: npm run package
+
+      - name: Check reproducible builds
+        run: npm run repro:check
+
+      - name: Upload release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: fieldbook-release
+          path: release/*.tar.gz
