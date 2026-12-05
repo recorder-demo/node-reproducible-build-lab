@@ -50,17 +50,10 @@ async function buildSnapshot(name) {
 
   const snapshot = await checksums(path.join(root, 'dist'));
 
-  const archive = await readFile(
-    path.join(root, 'release', 'fieldbook-1.0.0.tar.gz')
-  );
-  const archieveChecksum = createHash('sha256')
-  .update(archive)
-  .digest('hex');
-
   console.log(`\n${name} checksums:`);
   console.log(snapshot);
 
-  return {snapshot, archieveChecksum};
+  return {snapshot};
 }
 
 const first = await buildSnapshot('Build 1');

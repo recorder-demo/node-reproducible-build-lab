@@ -20,7 +20,7 @@ await copyFile(
   path.join(outputDir, 'assets', 'app.js')
 );
 
-const assets = (await readdir(assetDir)).sort();
+const assets = (await readdir(assetDir));
 
 for (const asset of assets) {
   await copyFile(
@@ -31,9 +31,9 @@ for (const asset of assets) {
 
 const buildInfo = {
   application: 'Fieldbook',
-  version: '1.0.0'
-  // builtAt: new Date().toISOString(),
-  // nodeVersion: process.version
+  version: '1.0.0',
+  builtAt: new Date().toISOString(),
+  nodeVersion: process.version
 };
 
 await writeFile(

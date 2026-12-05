@@ -23,6 +23,6 @@ test('build metadata contains application information', async () => {
 
   assert.equal(metadata.application, 'Fieldbook');
   assert.equal(metadata.version, '1.0.0');
-  assert.equal('builtAt' in metadata, false);
-  assert.equal('nodeVersion' in metadata, false);
+  assert.ok(metadata.builtAt);
+  assert.ok(metadata.nodeVersion);
 });
