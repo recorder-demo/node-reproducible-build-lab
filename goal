@@ -1,0 +1,1 @@
+Goal: Investigate and eliminate non-deterministic CI/CD build behaviour in an inherited Node.js application by identifying why identical source revisions produce inconsistent release artifacts, then implement and verify a reproducible build process under existing runtime, dependency and pipeline constraints.
