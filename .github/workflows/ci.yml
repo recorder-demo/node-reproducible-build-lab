@@ -32,6 +32,9 @@ jobs:
       - name: Package release
         run: npm run package
 
+      - name: Verify reproducible payload
+        run: npm run repro:check
+
       - name: Upload release archive
         uses: actions/upload-artifact@v4
         with:

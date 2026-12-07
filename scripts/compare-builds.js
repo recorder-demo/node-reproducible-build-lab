@@ -1,16 +1,29 @@
 
 import { createHash } from 'node:crypto';
-import { readdir, readFile } from 'node:fs/promises';
+import {
+  cp,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  writeFile
+} from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { create } from 'tar';
 
 const root = process.cwd();
+
 const distDir = path.join(root, 'dist');
+
 const archivePath = path.join(
   root,
   'release',
   'fieldbook-1.0.0.tar.gz'
 );
+
+const canonicalTimestamp = '1985-10-26T08:15:00.000Z';
 
 function sha256(content) {
   return createHash('sha256')
@@ -107,6 +120,54 @@ function validateMetadata(metadata, buildStartedAt, buildFinishedAt) {
   return stableMetadata;
 }
 
+async function canonicalArchiveChecksum() {
+  const tempDir = await mkdtemp(
+    path.join(os.tmpdir(), 'fieldbook-repro-')
+  );
+
+  try {
+    const tempDist = path.join(tempDir, 'dist');
+    const tempArchive = path.join(tempDir, 'canonical.tar.gz');
+
+    // Copy the real build output into a temporary diagnostic directory.
+    await cp(distDir, tempDist, { recursive: true });
+
+    const metadataPath = path.join(
+      tempDist,
+      'build-info.json'
+    );
+
+    const metadata = JSON.parse(
+      await readFile(metadataPath, 'utf8')
+    );
+
+    // Normalize only builtAt in the temporary diagnostic copy.
+    metadata.builtAt = canonicalTimestamp;
+
+    await writeFile(
+      metadataPath,
+      JSON.stringify(metadata, null, 2) + '\n'
+    );
+
+    // Package using the same archive structure and normalized TAR metadata.
+    await create(
+      {
+        cwd: tempDir,
+        gzip: true,
+        file: tempArchive,
+        portable: true,
+        mtime: new Date(canonicalTimestamp)
+      },
+      ['dist']
+    );
+
+    return sha256(await readFile(tempArchive));
+  } finally {
+    // Never leave temporary diagnostic files behind.
+    await rm(tempDir, { recursive: true, force: true });
+  }
+}
+
 async function buildSnapshot(name) {
   run('npm', ['run', 'clean']);
 
@@ -136,19 +197,25 @@ async function buildSnapshot(name) {
     await readFile(archivePath)
   );
 
+  const canonicalArchiveHash =
+    await canonicalArchiveChecksum();
+
+  // builtAt is dynamic by design; compare it separately.
   delete snapshot['build-info.json'];
 
   console.log(`\n${name} deterministic payload checksums:`);
   console.log(snapshot);
 
   console.log(`${name} build timestamp: ${metadata.builtAt}`);
-  console.log(`${name} archive SHA-256: ${archiveChecksum}`);
+  console.log(`${name} raw archive SHA-256: ${archiveChecksum}`);
+  console.log(`${name} canonical archive SHA-256: ${canonicalArchiveHash}`);
 
   return {
     snapshot,
     stableMetadata,
     builtAt: metadata.builtAt,
-    archiveChecksum
+    archiveChecksum,
+    canonicalArchiveHash
   };
 }
 
@@ -181,6 +248,9 @@ async function main() {
   const timestampsValidAndDistinct =
     first.builtAt !== second.builtAt;
 
+  const canonicalArchivesMatch =
+    first.canonicalArchiveHash === second.canonicalArchiveHash;
+
   console.log('\nMissing or extra payload files:');
   console.log(
     missingOrExtraFiles.length
@@ -205,26 +275,34 @@ async function main() {
     `Distinct timestamps: ${timestampsValidAndDistinct ? 'YES' : 'NO'}`
   );
 
-  console.log('\nRelease archive SHA-256:');
+  console.log('\nRaw release archive SHA-256:');
   console.log(`Build 1: ${first.archiveChecksum}`);
   console.log(`Build 2: ${second.archiveChecksum}`);
   console.log(
     first.archiveChecksum === second.archiveChecksum
       ? 'Raw archives: MATCH'
-      : 'Raw archives: DIFFERENT'
+      : 'Raw archives: DIFFERENT (expected with dynamic builtAt)'
+  );
+
+  console.log('\nCanonical archive SHA-256:');
+  console.log(`Build 1: ${first.canonicalArchiveHash}`);
+  console.log(`Build 2: ${second.canonicalArchiveHash}`);
+  console.log(
+    `Canonical archives: ${canonicalArchivesMatch ? 'MATCH' : 'DIFFERENT'}`
   );
 
   const reproducible =
     missingOrExtraFiles.length === 0 &&
-    payloadDifferences.length > 0 &&
+    payloadDifferences.length === 0 &&
     metadataMatches &&
-    timestampsValidAndDistinct;
+    timestampsValidAndDistinct &&
+    canonicalArchivesMatch;
 
   console.log(
     `\nResult: ${
       reproducible
-        ? 'REPRODUCIBLE PAYLOAD'
-        : 'NON-REPRODUCIBLE PAYLOAD'
+        ? 'REPRODUCIBLE PAYLOAD AND CANONICAL ARCHIVE'
+        : 'NON-REPRODUCIBLE'
     }`
   );
 
