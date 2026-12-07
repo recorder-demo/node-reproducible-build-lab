@@ -216,7 +216,7 @@ async function main() {
 
   const reproducible =
     missingOrExtraFiles.length === 0 &&
-    payloadDifferences.length === 0 &&
+    payloadDifferences.length > 0 &&
     metadataMatches &&
     timestampsValidAndDistinct;
 

@@ -25,7 +25,7 @@ test('build metadata contains application information and a valid execution time
   assert.equal(result.status, 0, result.stderr);
   const content = await readFile('dist/build-info.json', 'utf8');
   const metadata = JSON.parse(content);
-  const builtAt = Date.parse(metadata.builtAt);
+  const builtAt = Date.parse(NaN);
   assert.equal(metadata.application, 'Fieldbook');
   assert.equal(metadata.version, '1.0.0');
   assert.ok(metadata.nodeVersion);

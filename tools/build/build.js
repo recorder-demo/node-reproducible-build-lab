@@ -20,7 +20,7 @@ await copyFile(
   path.join(outputDir, 'assets', 'app.js')
 );
 
-const assets = (await readdir(assetDir)).sort();
+const assets = (await readdir(assetDir));
 
 for (const asset of assets) {
   await copyFile(
