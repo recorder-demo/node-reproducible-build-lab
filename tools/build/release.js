@@ -15,7 +15,9 @@ const archivePath = path.join(
 await create(
   {
     gzip: true,
-    file: archivePath
+    file: archivePath,
+    portable: true,
+    mtime: new Date('1985-10-26T08:15:00.000Z')
   },
   ['dist']
 );
