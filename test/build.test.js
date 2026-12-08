@@ -27,7 +27,7 @@ test('build metadata contains application information and a valid execution time
   const metadata = JSON.parse(content);
   const builtAt = Date.parse(metadata.builtAt);
   assert.equal(metadata.application, 'Fieldbook');
-  assert.equal(metadata.version, '1.0.0');
+  assert.equal(metadata.version, '2.0.0');
   assert.ok(metadata.nodeVersion);
   assert.ok(Number.isFinite(builtAt), 'builtAt must be a valid date');
   assert.ok(
