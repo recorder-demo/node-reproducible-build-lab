@@ -142,7 +142,7 @@ async function canonicalArchiveChecksum() {
     );
 
     // Normalize only builtAt in the temporary diagnostic copy.
-    metadata.builtAt = new Date().toISOString();
+    metadata.builtAt = canonicalTimestamp;
 
     await writeFile(
       metadataPath,
@@ -249,7 +249,7 @@ async function main() {
     first.builtAt !== second.builtAt;
 
   const canonicalArchivesMatch =
-    first.canonicalArchiveHash !== second.canonicalArchiveHash;
+    first.canonicalArchiveHash === second.canonicalArchiveHash;
 
   console.log('\nMissing or extra payload files:');
   console.log(

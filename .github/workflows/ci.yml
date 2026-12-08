@@ -17,7 +17,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version-file: 26
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
@@ -32,6 +32,9 @@ jobs:
       - name: Package release
         run: npm run package
 
+      - name: Verify reproducible payload
+        run: npm run repro:check
+        
       - name: Upload release archive
         uses: actions/upload-artifact@v4
         with:
